@@ -1,499 +1,2661 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111c32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="漢字でにゃんこ大戦争">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
 <title>漢字でにゃんこ大戦争</title>
-<link rel="apple-touch-icon" href="img/icon.jpg">
+
+<script src="https://cdn.jsdelivr.net/gh/asdfjkl/kanjicanvas@master/docs/resources/javascript/kanji-canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asdfjkl/kanjicanvas@master/docs/resources/javascript/ref-patterns.js"></script>
+
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
-    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
-    background: url('img/kabe.jpg') no-repeat center center fixed;
+    padding: 12px;
+    font-family: "Yu Gothic", sans-serif;
+    background-color: #111c32;
+    background-image: url("./back.png");
     background-size: cover;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
-    overflow-x: hidden;
-}
-h1 {
-    font-size: 2.6em;
-    color: #fff;
-    text-shadow: 3px 3px #000;
-    margin-top: 10px;
-}
-#groupSelect, #gameScreen, #resultsScreen {
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: white;
     text-align: center;
-    width: 100%;
-    max-width: 900px;
-    padding: 10px;
 }
-#groupSelect p, #resultsScreen h2, #question, .result-item p {
-    color: #fff;
-    text-shadow: 3px 3px #000;
-}
-.group-button, #nextButton, #restartButton, #clearButton {
-    font-size: 1.5em;
-    padding: 12px 24px;
-    margin: 10px;
-    width: auto;
-    min-width: 200px;
-    border-radius: 15px;
-    border: none;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.2s;
-    white-space: nowrap;
-}
-.group-button:hover, #nextButton:hover, #restartButton:hover, #clearButton:hover {
-    transform: translateY(-2px);
-}
-.group-1 { background-color:#ff9999; }
-.group-2 { background-color:#99ff99; }
-.group-3 { background-color:#9999ff; }
 
-#clearButton:disabled {
-    background-color: #ddd;
-    cursor: not-allowed;
-    transform: none;
+h1 {
+    font-size: 28px;
+    margin: 5px 0;
 }
-@media (max-width: 600px) {
-    .group-button, #nextButton, #restartButton, #clearButton {
-        width: 80%;
-        white-space: normal;
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(2px);
+}
+
+#game {
+    max-width: 650px;
+    margin: auto;
+}
+
+.panel {
+    background: white;
+    color: #17233d;
+    border-radius: 18px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+#battleScreen,
+#resultScreen {
+    display: none;
+}
+
+.status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.status span {
+    background: #263b5b;
+    color: white;
+    padding: 8px 10px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+#timer {
+    color: #ff7373;
+    font-size: 18px;
+}
+
+/* バトルエリア */
+
+#arena {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    border: 3px solid #314b70;
+    border-radius: 15px;
+    background: linear-gradient(
+        to bottom,
+        #9bd7f5 0%,
+        #c7eafa 65%,
+        #75b85b 65%,
+        #4d913f 100%
+    );
+}
+
+#cat {
+    position: absolute;
+    bottom: 20px;
+    left: 5%;
+    font-size: 65px;
+    z-index: 2;
+}
+
+#enemy {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    font-size: 60px;
+    z-index: 2;
+    will-change: left;
+}
+
+#enemyName {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: white;
+    color: #24334c;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    z-index: 3;
+}
+
+#distanceText {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    color: #24334c;
+    font-weight: bold;
+    z-index: 3;
+}
+
+/* 必殺技 */
+
+#specialEffect {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+        circle,
+        rgba(255,255,255,.95) 0%,
+        rgba(255,205,45,.82) 32%,
+        rgba(105,25,190,.92) 100%
+    );
+    perspective: 500px;
+}
+
+#specialEffect.active {
+    display: flex;
+    animation: specialBackdrop 1.5s ease-out both;
+}
+
+#specialActor {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    font-size: 54px;
+    transform: translate(-50%,-50%) scale(.08);
+    filter: drop-shadow(0 0 12px #fff);
+    opacity: 0;
+}
+
+#specialEffect.active #specialActor {
+    animation: catRush 1.5s cubic-bezier(.15,.75,.2,1) both;
+}
+
+#specialFist {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    font-size: 35px;
+    opacity: 0;
+    transform: translate(-50%,-50%) scale(.1) rotate(-35deg);
+    z-index: 2;
+    filter: drop-shadow(0 0 10px #fff);
+}
+
+#specialEffect.active #specialFist {
+    animation: fistPunch 1.5s ease-out both;
+}
+
+#specialWords {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%) scale(.3);
+    color: #fff500;
+    font-size: clamp(30px, 8vw, 54px);
+    font-weight: 1000;
+    white-space: nowrap;
+    text-shadow: 0 0 8px #fff, 0 0 18px #ff4b00, 4px 5px 0 #642000;
+    opacity: 0;
+}
+
+#specialEffect.active #specialWords {
+    animation: punchWords 1.5s ease-out both;
+}
+
+@keyframes specialBackdrop {
+    0% { opacity: 0; }
+    12%, 78% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes catRush {
+    0% {
+        opacity: 0;
+        transform: translate(-50%,-50%) translateZ(-450px) scale(.08) rotate(-12deg);
+    }
+    35% {
+        opacity: 1;
+        transform: translate(-50%,-50%) translateZ(80px) scale(1.25) rotate(8deg);
+    }
+    55% {
+        transform: translate(-50%,-50%) translateZ(150px) scale(2.2) rotate(-5deg);
+    }
+    70% {
+        transform: translate(-50%,-50%) translateZ(180px) scale(2.7) rotate(4deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%,-50%) translateZ(220px) scale(3.2);
     }
 }
-#question {
-    font-size: 2em;
-    font-weight: bold;
-    margin: 10px 0;
-    min-height: 50px;
-    background-color: transparent;
-    padding: 8px 12px;
-    border-radius: 8px;
+
+@keyframes fistPunch {
+    0%, 42% {
+        opacity: 0;
+        transform: translate(-50%,-50%) scale(.1) rotate(-35deg);
+    }
+    52% {
+        opacity: 1;
+        transform: translate(-50%,-50%) scale(1.1) rotate(12deg);
+    }
+    63% {
+        opacity: 1;
+        transform: translate(-50%,-50%) scale(5.5) rotate(0);
+    }
+    72% {
+        opacity: 0;
+        transform: translate(-50%,-50%) scale(7) rotate(12deg);
+    }
+    100% {
+        opacity: 0;
+    }
 }
-#drawCanvas {
-    border: 2px solid #000;
-    display: block;
-    margin: 10px auto;
-    background-color: #fff;
-    touch-action: none;
-    width: 90%;
-    height: 50vh;
-    max-width: 700px;
-    border-radius: 10px;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+
+@keyframes punchWords {
+    0%, 55% {
+        opacity: 0;
+        transform: translateX(-50%) scale(.3) rotate(-8deg);
+    }
+    68% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.25) rotate(4deg);
+    }
+    80%, 100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1) rotate(0);
+    }
 }
-#results {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-auto-rows: auto;
-    gap: 5px;
-    padding: 10px;
+
+/* 残り5秒のピンチ演出 */
+
+#arena.danger {
+    animation: arenaDanger .32s infinite alternate;
+    border-color: #ff3030;
+    box-shadow: 0 0 0 3px rgba(255,30,30,.25), 0 0 22px #ff2020;
 }
-.result-item {
-    border: 1px solid #ccc;
-    border-radius:5px;
-    padding:3px;
-    background:#fff;
-}
-.result-item img {
-    width: 100%;
-}
-#nekoTeacher {
-    position: fixed;
-    bottom: 10px;
-    right: 5%;
-    width: 120px;
-    z-index: 10;
-    animation: neko-bounce 2s infinite ease-in-out;
-}
-@keyframes neko-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-}
-@media (orientation: landscape) {
-    h1 { font-size: 2.8em; }
-    #drawCanvas { height: 45vh; }
-    #nekoTeacher { width: 100px; }
-}
-#animationLayer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    overflow: visible;
-    z-index: 50;
-}
-.character {
+
+#arena.danger::after {
+    content: "";
     position: absolute;
-    width: 60px;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: rgba(255,0,0,.16);
+    animation: dangerFlash .45s infinite alternate;
 }
+
+#timer.danger {
+    color: #ff2020;
+    background: #fff0f0;
+    animation: timerDanger .35s infinite alternate;
+}
+
+@keyframes arenaDanger {
+    from { transform: translateX(-1px); }
+    to { transform: translateX(1px); }
+}
+
+@keyframes dangerFlash {
+    from { opacity: .08; }
+    to { opacity: .55; }
+}
+
+@keyframes timerDanger {
+    from { transform: scale(1); }
+    to { transform: scale(1.13); color: #a00000; }
+}
+
+/* クリア／ゲームオーバーの全画面演出 */
+
+#resultFx {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#resultFx.active {
+    display: flex;
+}
+
+#resultFx.clearFx {
+    background: rgba(12,35,75,.28);
+    animation: resultFade 2.7s ease both;
+}
+
+#resultFx.overFx {
+    background: rgba(10,5,20,.78);
+    animation: resultFade 2.7s ease both;
+}
+
+#resultFxTitle {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(42px, 12vw, 76px);
+    font-weight: 1000;
+    color: #fff;
+    text-shadow: 0 0 10px #fff, 0 0 25px #ffb000, 5px 6px 0 #a33b00;
+    animation: resultTitlePop .7s cubic-bezier(.2,1.6,.4,1) both;
+}
+
+.overFx #resultFxTitle {
+    color: #d6d0df;
+    text-shadow: 0 0 12px #aaa, 4px 5px 0 #241b31;
+    animation: resultTitleDrop .8s ease both;
+}
+
+.confetti {
+    position: absolute;
+    top: -15%;
+    width: 10px;
+    height: 18px;
+    border-radius: 2px;
+    background: hsl(var(--hue), 90%, 60%);
+    animation: confettiFall var(--fall) linear forwards;
+}
+
+.overFx .confetti {
+    display: none;
+}
+
+@keyframes resultFade {
+    0% { opacity: 0; }
+    12%, 78% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes resultTitlePop {
+    0% {
+        opacity: 0;
+        transform: scale(.2) rotate(-12deg);
+    }
+    65% {
+        transform: scale(1.18) rotate(4deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes resultTitleDrop {
+    0% {
+        opacity: 0;
+        transform: translateY(-70px) scale(1.4);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(8px) scale(.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translate3d(var(--drift), 115vh, 0) rotate(900deg);
+        opacity: .9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #arena.danger,
+    #arena.danger::after,
+    #timer.danger {
+        animation-duration: 1.5s;
+    }
+}
+
+#arena.impact {
+    animation: arenaImpact .28s ease-in-out 3;
+}
+
+@keyframes arenaImpact {
+    0%, 100% { transform: translate(0,0) rotate(0); }
+    20% { transform: translate(-7px,2px) rotate(-1deg); }
+    45% { transform: translate(7px,-2px) rotate(1deg); }
+    70% { transform: translate(-4px,1px) rotate(-.5deg); }
+}
+
+/* 問題 */
+
+#reading {
+    font-size: 42px;
+    font-weight: bold;
+    color: #1e3455;
+    margin: 5px;
+}
+
+#questionLabel {
+    color: #68758a;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 書き取りエリア */
+
+.canvasArea {
+    margin: 12px auto;
+    width: 262px;
+    max-width: 100%;
+}
+
+.canvasStack {
+    position: relative;
+    width: 262px;
+    height: 262px;
+    max-width: 100%;
+    margin: auto;
+}
+
+#drawCanvas {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 262px;
+    height: 262px;
+    max-width: 100%;
+    background: white;
+    border: 3px solid #263c5c;
+    border-radius: 10px;
+    box-sizing: border-box;
+    touch-action: none;
+    z-index: 1;
+}
+
+/* お手本表示用Canvas */
+
+#guideCanvas {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.canvasHint {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* ボタン */
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#attackButton {
+    background: linear-gradient(#ffe16c, #ffad24);
+    color: #482c00;
+    min-width: 145px;
+    font-size: 20px;
+}
+
+#clearButton {
+    background: #dce6f3;
+    color: #24334c;
+}
+
+#specialButton {
+    background: linear-gradient(#e8a2ff, #8d42e8);
+    color: white;
+    min-width: 145px;
+    font-size: 17px;
+    text-shadow: 1px 1px 2px #542080;
+}
+
+#specialCount {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+/* メッセージ */
+
+#feedback {
+    min-height: 34px;
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.good {
+    color: #159451;
+}
+
+.bad {
+    color: #d93636;
+}
+
+/* スタート・結果画面 */
+
+#startButton,
+#restartButton {
+    background: #ffd34e;
+    color: #382b05;
+    font-size: 22px;
+}
+
+#libraryStatus {
+    font-size: 12px;
+    color: #68758a;
+    margin-top: 10px;
+}
+
+.stageButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 18px auto;
+    max-width: 360px;
+}
+
+.stageButton {
+    width: 100%;
+    background: linear-gradient(#ffe16c, #ffad24);
+    color: #482c00;
+    font-size: 20px;
+}
+
+#sentence {
+    color: #43536b;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.6;
+    margin: 6px auto 10px;
+    min-height: 28px;
+}
+
+.resultItem {
+    background: #edf2f8;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 7px 0;
+}
+
+.hit {
+    animation: hitEffect 0.4s;
+}
+
+@keyframes hitEffect {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.3) rotate(10deg);
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 400px) {
+    h1 {
+        font-size: 23px;
+    }
+
+    #arena {
+        height: 155px;
+    }
+
+    #cat {
+        font-size: 52px;
+    }
+
+    #enemy {
+        font-size: 48px;
+    }
+
+    .canvasStack {
+        width: min(262px, calc(100vw - 60px));
+        height: min(262px, calc(100vw - 60px));
+    }
+
+    #drawCanvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    #specialEffect {
+        font-size: 28px;
+    }
+
+    #specialActor {
+        font-size: 48px;
+    }
+}
+
+.coinReward{font-size:22px;font-weight:bold;color:#a66a00;margin:8px}.wallet{font-size:20px;font-weight:bold;margin:10px auto;color:#8a5a00}
+.shopButton{background:#ffcf4a;color:#543600;margin:4px 0 12px}
+.shopItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:15px 0}
+.shopItem{border:2px solid #d8deea;border-radius:14px;padding:10px;background:#f7f9ff;color:#17233d}
+.shopItem .preview{font-size:38px;margin:4px}
+.shopItem button{font-size:14px;padding:8px 10px;margin-top:6px}
+.shopItem button:disabled{opacity:.55;cursor:default}
+.blockPlayer{position:absolute;bottom:20px;left:5%;width:76px;height:116px;z-index:2;--shirt:#2675d8;--pants:#26364e;--weapon:#d7e0eb}
+.playerHead{position:absolute;top:0;left:24px;width:30px;height:30px;background:#f1c69b;border:3px solid #26364e;border-radius:4px}
+.playerFace{font-size:10px;letter-spacing:1px;position:absolute;top:8px;left:5px;color:#17233d}
+.playerTorso{position:absolute;top:32px;left:18px;width:42px;height:43px;background:var(--shirt);border:3px solid #26364e;border-radius:4px}
+.playerArm{position:absolute;top:35px;width:15px;height:39px;background:#f1c69b;border:3px solid #26364e;border-radius:3px}
+.playerArm.left{left:4px;transform:rotate(8deg)}.playerArm.right{right:3px;transform:rotate(-18deg)}
+.playerLeg{position:absolute;top:73px;width:18px;height:37px;background:var(--pants);border:3px solid #26364e;border-radius:3px}
+.playerLeg.left{left:18px}.playerLeg.right{left:42px}
+.playerRifle{position:absolute;top:48px;left:45px;font-size:28px;transform:rotate(-18deg);filter:drop-shadow(1px 2px 1px #111)}
+#cat{font-size:initial}
+#specialActor{font-size:54px}
+@media(max-width:600px){.shopItems{grid-template-columns:repeat(2,minmax(0,1fr))}.blockPlayer{transform:scale(.86);transform-origin:bottom left}}
+
+
+/* ==================================================
+   iPad向けバトル画面：横2カラム・一画面表示
+   ================================================== */
+@media (min-width: 700px) and (min-height: 600px) {
+    body.battle-mode {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: max(6px, env(safe-area-inset-top))
+                 max(8px, env(safe-area-inset-right))
+                 max(6px, env(safe-area-inset-bottom))
+                 max(8px, env(safe-area-inset-left));
+        overflow: hidden;
+    }
+
+    body.battle-mode > h1,
+    body.battle-mode > p { display: none; }
+
+    body.battle-mode #game {
+        width: 100%;
+        max-width: 1180px;
+        height: calc(100dvh - 12px);
+        margin: 0 auto;
+    }
+
+    body.battle-mode #battleScreen {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        margin: 0;
+        padding: 10px 14px;
+        overflow: hidden;
+        display: grid !important;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            "status status"
+            "arena label"
+            "arena reading"
+            "arena sentence"
+            "arena canvas"
+            "arena actions"
+            "arena feedback";
+        column-gap: 16px;
+        row-gap: 4px;
+        align-items: center;
+    }
+
+    body.battle-mode .status {
+        grid-area: status;
+        margin: 0 0 3px;
+        gap: 8px;
+    }
+    body.battle-mode .status span { padding: 6px 12px; font-size: 14px; }
+
+    body.battle-mode #arena {
+        grid-area: arena;
+        width: 100%;
+        height: 100%;
+        min-height: 280px;
+        max-height: 620px;
+        align-self: stretch;
+    }
+
+    body.battle-mode #questionLabel {
+        grid-area: label;
+        margin: 0;
+        align-self: end;
+        font-size: 14px;
+    }
+    body.battle-mode #reading {
+        grid-area: reading;
+        margin: 0;
+        font-size: clamp(30px, 4.5vh, 42px);
+        line-height: 1.12;
+    }
+    body.battle-mode #sentence {
+        grid-area: sentence;
+        min-height: 0;
+        margin: 0;
+        font-size: clamp(14px, 2vh, 17px);
+        line-height: 1.35;
+    }
+    body.battle-mode .canvasArea {
+        grid-area: canvas;
+        width: 100%;
+        min-height: 0;
+        margin: 2px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    body.battle-mode .canvasStack {
+        width: min(230px, 29vh, 31vw);
+        height: min(230px, 29vh, 31vw);
+        flex: 0 1 auto;
+        margin: 0;
+    }
+    body.battle-mode #drawCanvas { width: 100%; height: 100%; }
+    body.battle-mode .canvasHint {
+        max-width: 125px;
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    body.battle-mode .actions {
+        grid-area: actions;
+        flex-wrap: nowrap;
+        gap: 7px;
+    }
+    body.battle-mode .actions button {
+        min-width: 0;
+        padding: 9px 10px;
+        font-size: 14px;
+        flex: 1 1 0;
+    }
+    body.battle-mode #attackButton { font-size: 17px; }
+    body.battle-mode #specialButton { font-size: 14px; }
+    body.battle-mode #specialCount { font-size: 11px; }
+    body.battle-mode #feedback {
+        grid-area: feedback;
+        min-height: 22px;
+        margin: 0;
+        font-size: 14px;
+    }
+}
+
+/* iPadの横向きで高さが小さい場合は、キャンバスをさらに縮小 */
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 700px) {
+    body.battle-mode #battleScreen { padding: 6px 10px; row-gap: 2px; }
+    body.battle-mode #arena { min-height: 230px; }
+    body.battle-mode .canvasStack { width: min(190px, 25vh, 27vw); height: min(190px, 25vh, 27vw); }
+    body.battle-mode #reading { font-size: clamp(26px, 4vh, 34px); }
+    body.battle-mode .actions button { padding: 7px 8px; }
+}
+
 </style>
 </head>
 
 <body>
-<h1>漢字でにゃんこ大戦争</h1>
 
-<div id="groupSelect">
-    <p>学習するグループを選ぼう！</p>
-    <div id="groupButtons"></div>
+<h1>🐱 漢字でにゃんこ大戦争</h1>
+<p>漢字を書いて敵をたおそう！</p>
+
+<audio id="titleBGM" src="./title.mp3" preload="auto"></audio>
+<audio id="battleBGM" loop preload="auto"></audio>
+<audio id="resultSE" preload="auto"></audio>
+
+<div id="game">
+
+    <!-- スタート画面 -->
+
+    <section id="startScreen" class="panel">
+
+        <h2>漢字バトル</h2>
+
+        <p>ステージを選んで漢字バトルに挑戦しよう！</p>
+        <div class="wallet">🪙 <span id="coinCount">0</span> コイン</div>
+        <button id="shopButton" class="shopButton">🛒 スキン屋</button>
+
+        <p style="font-size:30px;">
+            森　山　川　日　月
+        </p>
+
+        <p>
+            必殺技を使うと、答えのお手本が見えるぞ！
+        </p>
+
+        <p>
+            必殺技は1ゲームにつき3回まで！
+        </p>
+
+        <div id="stageButtons" class="stageButtons">
+            ステージ一覧を読み込んでいます...
+        </div>
+
+        <div id="libraryStatus">
+            漢字認識ライブラリを確認しています...
+        </div>
+
+    </section>
+
+
+    <!-- スキン屋 -->
+    <section id="shopScreen" class="panel" style="display:none">
+        <h2>🛒 スキン屋</h2>
+        <div class="wallet">所持コイン：🪙 <span id="shopCoinCount">0</span></div>
+        <p>アイテムを購入して装備しよう！</p>
+        <div id="shopItems" class="shopItems"></div>
+        <button id="shopBackButton">スタート画面に戻る</button>
+    </section>
+
+    <!-- バトル画面 -->
+
+    <section id="battleScreen" class="panel">
+
+        <div class="status">
+
+            <span id="stage">STAGE 1 / 10</span>
+
+            <span>
+                撃破 <span id="score">0</span>
+            </span>
+
+            <span id="timer">20.0秒</span>
+
+        </div>
+
+
+        <div id="arena">
+
+            <div id="distanceText">
+                敵が接近中！
+            </div>
+
+            <div id="cat" class="blockPlayer" aria-label="プレイヤー">
+                <div class="playerHead"><span class="playerFace">● ●</span></div>
+                <div class="playerTorso"></div>
+                <div class="playerArm left"></div><div class="playerArm right"></div>
+                <div class="playerLeg left"></div><div class="playerLeg right"></div>
+                <div class="playerRifle">🔫</div>
+            </div>
+
+            <div id="enemy">👾</div>
+
+            <div id="enemyName">
+                スライム
+            </div>
+
+            <div id="specialEffect">
+                <div id="specialActor">🧍</div>
+                <div id="specialFist">👊</div>
+                <div id="specialWords">ドカーーン！！</div>
+            </div>
+
+        </div>
+
+
+        <p id="questionLabel">
+            この読みの漢字を書こう！
+        </p>
+
+        <div id="reading">
+            もり
+        </div>
+
+        <div id="sentence"></div>
+
+        <div class="canvasArea">
+
+            <div class="canvasStack">
+
+                <canvas
+                    id="drawCanvas"
+                    width="256"
+                    height="256">
+                </canvas>
+
+                <canvas
+                    id="guideCanvas"
+                    width="256"
+                    height="256">
+                </canvas>
+
+            </div>
+
+            <div class="canvasHint" id="canvasHint">
+                指またはマウスで漢字を書いてね
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button id="clearButton">
+                消す
+            </button>
+
+            <button id="specialButton" disabled>
+                ✨ 必殺技
+                <span id="specialCount">残り3回</span>
+            </button>
+
+            <button id="attackButton">
+                ⚔ 攻撃！！
+            </button>
+
+        </div>
+
+        <div id="feedback">
+            漢字を書いて攻撃ボタン！
+        </div>
+
+    </section>
+
+
+    <!-- 結果画面 -->
+
+    <section id="resultScreen" class="panel">
+
+        <h2 id="resultTitle">
+            バトル結果
+        </h2>
+
+        <h2 id="finalScore">
+            0 / 10
+        </h2>
+
+        <div id="resultList"></div>
+
+        <button id="restartButton">
+            ステージ選択に戻る
+        </button>
+
+    </section>
+
 </div>
 
-<div id="gameScreen" style="display:none;">
-    <div id="question">練習開始！</div>
-    <canvas id="drawCanvas"></canvas>
-    <div>
-        <button id="nextButton">次へ（クリックして開始）</button>
-        <button id="clearButton" disabled>消去</button>
-    </div>
+<!-- クリア／ゲームオーバー演出用レイヤー -->
+
+<div id="resultFx" aria-hidden="true">
+    <div id="resultFxTitle">CLEAR!!</div>
 </div>
 
-<div id="resultsScreen" style="display:none;">
-    <h2>結果一覧</h2>
-    <div id="results"></div>
-    <button id="restartButton">スタートに戻る</button>
-</div>
-
-<img src="img/neko.png" id="nekoTeacher" alt="ねこ先生">
-
-<div id="animationLayer"></div>
 
 <script>
-const groups = {
-"1-1":[["「いち」ねんせい", "一"], ["「みぎ」をむく", "右"], ["「あめ」がふる", "雨"], ["ひゃく「えん」だま", "円"], ["「おう」さま", "王"], ["「おと」がきこえる", "音"], ["「した」をむく", "下"], ["「ひ」あそび", "火"], ["「はな」をうえる", "花"], ["「かい」をひろう", "貝"]],
-"1-2":[["さんすうを「まな」ぶ", "学"], ["くう「き」をすう", "気"], ["「きゅう」にん", "九"], ["「やす」む", "休"], ["「たま」がころがる", "玉"], ["「きん」をほる", "金"], ["「そら」があおい", "空"], ["「つき」がでる", "月"], ["「いぬ」がほえる", "犬"], ["テレビを「み」る", "見"]],
-"1-3":[["「ご」にん", "五"], ["「くち」をあける", "口"], ["がっ「こう」", "校"], ["「ひだり」をむく", "左"], ["ぼく「さん」さい", "三"], ["「やま」にのぼる", "山"], ["「こ」ども", "子"], ["わたし「よん」さい", "四"], ["「いと」をむすぶ", "糸"], ["「じ」をかく", "字"]],
-"1-4":[["「みみ」でおとをきく", "耳"], ["いま「しち」じ", "七"], ["「くるま」にのる", "車"], ["「て」をあらう", "手"], ["「じゅう」じか", "十"], ["「で」かける", "出"], ["「おんな」のこ", "女"], ["「ちいさ」い", "小"], ["うえをみる", "上"], ["「もり」にいく", "森"]],
-"1-5":[["「ひと」があつまる", "人"], ["「みず」をのむ", "水"], ["「ただ」しいこたえ", "正"], ["「い」きる", "生"], ["「あお」いそら", "青"], ["「ゆう」がた", "夕"], ["「いし」をひろう", "石"], ["「あか」いふく", "赤"], ["「せん」えんさつ", "千"], ["「かわ」であそぶ", "川"]],
-"1-6":[["「さき」にすすむ", "先"], ["「はや」くおきる", "早"], ["「くさ」がのびる", "草"], ["「あし」をあらう", "足"], ["「むら」にすむ", "村"], ["「おお」きいいぬ", "大"], ["「おとこ」のこ", "男"], ["「たけ」のこ", "竹"], ["「なか」にはいる", "中"], ["「むし」をみつける", "虫"]],
-"1-7":[["「まち」をあるく", "町"], ["「てん」きがいい", "天"], ["「た」んぼ", "田"], ["「つち」をさわる", "土"], ["「ふた」つ", "二"], ["「ひ」がのぼる", "日"], ["あなに「はい」る", "入"], ["お「とし」だま", "年"], ["「しろ」いねこ", "白"], ["「はち」ひき", "八"]],
-"1-8":[["「ひゃく」えん", "百"], ["「ぶん」をよむ", "文"], ["「き」にのぼる", "木"], ["「ほん」をよむ", "本"], ["「な」まえをかく", "名"], ["「め」をとじる", "目"], ["にほんあしで「た」つ", "立"], ["「ちから」をいれる", "力"], ["「はやし」にいく", "林"], ["「ろく」さい", "六"]],
 
-/* ========== ここから2年生 ========== */
-"2-1":[["つな「ひ」き","引"],["せなかに「はね」がある","羽"],["「くも」がうかぶ","雲"],["ひみつのはな「ぞの」","園"],["「とお」くまで","遠"],["「なに」をする？","何"],["かてい「か」","科"],["「なつ」やすみ","夏"],["「いえ」にかえる","家"],["カラオケで「うた」う","歌"]],
-"2-2":[["テレビの「が」めん","画"],["こまが「まわ」る","回"],["「あ」いにでかける","会"],["「うみ」でおよぐ","海"],["「え」をえがく","絵"],["「そと」にでる","外"],["「かど」をまがる","角"],["「たの」しい","楽"],["「い」きいきする","活"],["ひととひとの「あいだ」","間"]],
-"2-3":[["「まる」いもの","丸"],["「いわ」がある","岩"],["「かお」をみる","顔"],["「き」しゃにのる","汽"],["にっ「き」にかく","記"],["「かえ」りみち","帰"],["「ゆみ」をひく","弓"],["ぼくじょうの「うし」","牛"],["きょうのごはんは「さかな」","魚"],["「きょう」とに行く","京"]],
-"2-4":[["「つよ」いこころ","強"],["せんせいが「おし」える","教"],["きょりが「ちか」い","近"],["「あに」についていく","兄"],["ものの「かたち」","形"],["「けい」さんする","計"],["ぼくは「げん」き","元"],["もんくを「い」う","言"],["の「はら」ひろし","原"],["「と」じまりをする","戸"]],
-"2-5":[["「ふる」いとけい","古"],["「ご」ぜんちゅう","午"],["「うしろ」にならぶ","後"],["こく「ご」がにがて","語"],["どうろ「こう」じ","工"],["「こう」園に行く","公"],["「ひろ」いへや","広"],["「まじ」わる","交"],["ひかり","光"],["かんがえる","考"]],
-"2-6":[["いく","行"],["たかい","高"],["きいろ","黄"],["あわせる","合"],["たに","谷"],["くに","国"],["くろい","黒"],["いま","今"],["「さい」のうがある","才"],["「ほそ」いえだ","細"]],
-"2-7":[["おりがみを「つく」る","作"],["「さん」すう","算"],["「と」まる","止"],["まつやま「し」","市"],["「や」をうつ","矢"],["「あね」をてつだう","姉"],["ぼくも「おも」う","思"],["テストの「かみ」","紙"],["「てら」に行く","寺"],["「じ」ぶんのつくえ","自"]],
-"2-8":[["「と」けいを見る","時"],["きょう「しつ」","室"],["かい「しゃ」にいく","社"],["「よわ」い","弱"],["「くび」が長い","首"],["しょくよくの「あき」","秋"],["いっ「しゅう」かん","週"],["「はる」がきた","春"],["じを「か」く","書"],["「すくな」い","少"]],
-"2-9":[["「ば」しょをかえよう","場"],["クレヨンの「いろ」","色"],["バナナを「た」べる","食"],["「こころ」がいたむ","心"],["「あたら」しいカギ","新"],["さんかんびに「おや」がきた","親"],["「ず」をかく","図"],["「かず」をかぞえる","数"],["「にし」にむかう","西"],["「こえ」がきこえる","声"]],
-"2-10":[["よぞらの「ほし」","星"],["てんきが「は」れる","晴"],["さかなを「き」る","切"],["「ゆき」がふる","雪"],["「ふね」にのる","船"],["てんをむすぶと「せん」になる","線"],["「まえ」を見て","前"],["うでを「く」む","組"],["ぜんりょくで「はし」る","走"],["ミスが「おお」い","多"]],
-"2-11":[["えだが「ふと」いきだ","太"],["「からだ」がおおきい","体"],["「だい」どころ","台"],["デパートの「ち」か","地"],["「いけ」をおよぐこい","池"],["じじつを「し」る","知"],["お「ちゃ」がうまい","茶"],["「ひる」ごはんがたのしみ","昼"],["「なが」いものにまかれろ","長"],["「とり」がとんでいる","鳥"]],
-"2-12":[["あたらしい「あさ」がきた","朝"],["しせいを「なお」す","直"],["あのみちを「とお」る","通"],["かわいい「おとうと」","弟"],["お「みせ」やさん","店"],["「てん」をうつ","点"],["「でん」わをかける","電"],["きれあじがよい「かたな」","刀"],["「ふゆ」はさむい","冬"],["くじが「あ」たる","当"]],
-"2-13":[["「ひがし」にむかう","東"],["すぐに「こた」える","答"],["「あたま」がいたい","頭"],["じんるいみな「おな」じ","同"],["たんぼ「みち」","道"],["ほんを「よ」む","読"],["「うち」にひめたおもい","内"],["「みなみ」のほうがく","南"],["さかなより「にく」","肉"],["「うま」にのる","馬"]],
-"2-14":[["こめを「う」る","売"],["ネットで「か」う","買"],["「むぎ」ばたけ","麦"],["「はん」ぶんこ","半"],["きみの「ばん」だ","番"],["「ちち」とはは","父"],["「かぜ」がきもちいい","風"],["ふたつに「わ」ける","分"],["こえを「き」く","聞"],["ちゃわんにはいった「こめ」","米"]],
-"2-15":[["「ある」く","歩"],["「はは」はつよし","母"],["みなみの「ほう」こう","方"],["「きた」のほうがく","北"],["「まい」にちがっこうへいく","毎"],["あねと「いもうと」","妹"],["いち「まん」えん","万"],["「あか」るい","明"],["いぬが「な」く","鳴"],["ねこの「け」","毛"]],
-"2-16":[["「もん」がひらく","門"],["「よる」はこわい","夜"],["「の」はらしんのすけ","野"],["「とも」だち","友"],["「もち」いる","用"],["にち「よう」び","曜"],["せんせいが「く」る","来"],["ふる「さと」","里"],["「り」かがとくいだ","理"],["ともだちと「はな」す","話"]],
+// ========================================
+// 問題データ：ステージJSONから読み込む
+// ========================================
 
-/* ========== ここから3年生 ========== */
-"3-1":[["「わる」いたくらみ","悪"],["「やす」らかに","安"],["「くら」いよる","暗"],["「い」しゃにみてもらう","医"],["「い」いんかい","委"],["ことばの「い」み","意"],["「そだ」てる","育"],["い「いん」かいのひと","員"],["びょう「いん」に行く","院"],["くすりを「の」む","飲"]],
-"3-2":[["「うん」どうかい","運"],["プールで「およ」ぐ","泳"],["「えき」いんさん","駅"],["ちゅう「おう」のぞう","央"],["「よこ」がお","横"],["ラーメン「や」","屋"],["おふろの「おん」ど","温"],["お「ば」けが出る","化"],["「に」もつをはこぶ","荷"],["きょう「かい」線","界"]],
-"3-3":[["とびらを「ひら」く","開"],["「かい」だんをのぼる","階"],["冬は「さむ」い","寒"],["いたみを「かん」じる","感"],["「かん」字はにがてだ","漢"],["としょ「かん」","館"],["「きし」まで泳ぐ","岸"],["あさ「お」きる","起"],["「き」たいする","期"],["お「きゃく」さま","客"]],
-"3-4":[["けん「きゅう」しゃ","究"],["「きゅう」なようじ","急"],["がっ「きゅう」いいん","級"],["「みや」ぎけん","宮"],["や「きゅう」をする","球"],["「さる」者をおわず","去"],["川にかかる「はし」","橋"],["あなたのしょく「ぎょう」は","業"],["「ま」がり角","曲"],["テレビ「きょく」","局"]],
-"3-5":[["「ぎん」こう","銀"],["リレーの「く」かん","区"],["「にが」いおちゃ","苦"],["「ぐ」だくさん","具"],["「きみ」の名は？","君"],["きゅうしょく「がかり」","係"],["「かる」いにもつ","軽"],["けがをして「ち」が出た","血"],["「けっ」しょうせん","決"],["「けん」きゅうじょ","研"]],
-"3-6":[["えひめ「けん」","県"],["そう「こ」","庫"],["みずうみ","湖"],["後ろを「む」く","向"],["わたしは「しあわ」せ","幸"],["「みなと」にふねが","港"],["4「ごう」車","号"],["木の「ね」","根"],["「まつり」だわっしょい","祭"],["「さら」をわる","皿"]],
-"3-7":[["「し」ごとに行く","仕"],["「し」ぬのはこわい","死"],["どうぐを「つか」う","使"],["べんきょうを「はじ」める","始"],["この「ゆび」とまれ","指"],["「は」いしゃに行く","歯"],["「し」人のたてごと","詩"],["「つぎ」の回","次"],["「じ」けんはっせい","事"],["どうぐを「も」つ","持"]],
-"3-8":[["けっこん「しき」","式"],["きの「み」ひろい","実"],["「しゃ」しんをとる","写"],["あやしい「もの」がいる","者"],["話の「しゅ」じんこう","主"],["「まも」る","守"],["石を「と」る","取"],["「さけ」をのむ","酒"],["テストを「う」ける","受"],["きゅう「しゅう」のじいじ","州"]],
-"3-9":[["おとしものを「ひろ」う","拾"],["テストが「おわ」る","終"],["やきゅうを「なら」う","習"],["みな「あつ」まれ","集"],["家に「す」む","住"],["「おも」い石","重"],["「やど」につく","宿"],["家の場「しょ」","所"],["夏は「あつ」い","暑"],["「たす」ける","助"]],
-"3-10":[["「しょう」わてんのう","昭"],["「き」える","消"],["「しょう」ばいにん","商"],["だい１「しょう」","章"],["「しょう」りをつかむ","勝"],["車に「の」る","乗"],["木を「う」える","植"],["ものを「もう」す","申"],["「しん」ちょう","身"],["「かみ」さま","神"]],
-"3-11":[
-["「しん」じる心","真"],
-["「ふか」い海","深"],
-["前に「すす」む","進"],
-["「せ」かいの国々","世"],
-["つくえを「ととの」える","整"],
-["「むかし」ばなし","昔"],
-["「ぜん」いん出席","全"],
-["「あい」手の話を聞く","相"],
-["手紙を「おく」る","送"],
-["「そう」ぞうする","想"]
-],
+let questions = [];
+let stageList = [];
+let currentStageId = "";
+let currentStageName = "";
 
-"3-12":[
-["「いき」が続く","息"],
-["車の「そく」ど","速"],
-["家「ぞく」で出かける","族"],
-["「ほか」の人","他"],
-["ボールを「う」つ","打"],
-["「たい」話をする","対"],
-["バスを「ま」つ","待"],
-["「か」わりに行く","代"],
-["「だい」二の門","第"],
-["問「だい」をとく","題"]
-],
+// ========================================
+// ゲーム設定
+// ========================================
 
-"3-13":[
-["木をもやして「すみ」をつくる","炭"],
-["時間が「みじか」い","短"],
-["先生に相「だん」する","談"],
-["ふくを「き」る","着"],
-["水を「そそ」ぐ","注"],
-["木の「はしら」","柱"],
-["とうふいっ「ちょう」","丁"],
-["ノートの「ちょう」めん","帳"],
-["じけんを「しら」べる","調"],
-["あとを「お」う","追"]
-],
+const BATTLE_TIME = 20000;
 
-"3-14":[
-["きまりを「さだ」める","定"],
-["「にわ」であそぶ","庭"],
-["「ふえ」をふく","笛"],
-["「てつ」どう","鉄"],
-["玉が「ころ」がる","転"],
-["「みやこ」に行く","都"],
-["一「ど」だけ見る","度"],
-["ボールを「な」げる","投"],
-["「まめ」を食べる","豆"],
-["「しま」にすむ","島"]
-],
+const MAX_SPECIAL = 3;
 
-"3-15":[
-["「ゆ」ぶねにつかる","湯"],
-["山に「のぼ」る","登"],
-["「ひと」しい重さ","等"],
-["からだを「うご」かす","動"],
-["イソップ「どう」話","童"],
-["「のう」かの人","農"],
-["「なみ」が高い","波"],
-["手紙を「くば」る","配"],
-["二「ばい」にする","倍"],
-["「はこ」に入れる","箱"]
-],
+let questionIndex = 0;
+let score = 0;
 
-"3-16":[
-["「はたけ」でやさいを作る","畑"],
-["じけんが「はっ」生する","発"],
-["「はん」たいのいけん","反"],
-["「さか」をのぼる","坂"],
-["木の「いた」をけずる","板"],
-["羊のけ「がわ」","皮"],
-["「かな」しい出来事","悲"],
-["「うつく」しい花","美"],
-["「はな」みずが出る","鼻"],
-["「ふで」をつかう","筆"]
-],
+let specialRemaining = MAX_SPECIAL;
 
-"3-17":[
-["「こおり」がとける","氷"],
-["「おもて」を見る","表"],
-["「びょう」しんをはかる","秒"],
-["「びょう」いんに行く","病"],
-["お「しな」ものをならべる","品"],
-["「ま」けずぎらい","負"],
-["「ぶ」かつに入る","部"],
-["「ふく」をたたむ","服"],
-["こう「ふく」な人生","福"],
-["「もの」がたり","物"]
-],
+let battleActive = false;
+let processing = false;
+let specialPlaying = false;
+let dangerSounded = false;
+let specialTimeout = null;
 
-"3-18":[
-["「たい」らな道","平"],
-["ボールを「かえ」す","返"],
-["「べん」きょうをする","勉"],
-["馬を「はな」す","放"],
-["おいしい「あじ」","味"],
-["「いのち」のたんじょう","命"],
-["さんかくけいの「めん」せき","面"],
-["「もん」だいをとく","問"],
-["「やく」にたつ","役"],
-["「くすり」をのむ","薬"]
-],
+let startTime = 0;
+let animationFrameId = null;
 
-"3-19":[
-["けんかのり「ゆう」","由"],
-["「あぶら」を売る","油"],
-["おかねが「あ」る","有"],
-["こうえんで「あそ」ぶ","遊"],
-["「よ」ていを立てる","予"],
-["「ひつじ」のえをかく","羊"],
-["たいへい「よう」","洋"],
-["「は」っぱをひろう","葉"],
-["たい「よう」が出る","陽"],
-["「さま」ざまな色","様"]
-],
+let results = [];
 
-"3-20":[
-["花が「お」ちる","落"],
-["水が「なが」れる","流"],
-["「たび」に出る","旅"],
-["「りょう」手で持つ","両"],
-["「みどり」の草","緑"],
-["「れい」を言う","礼"],
-["「れつ」にならぶ","列"],
-["「れん」しゅうする","練"],
-["どう「ろ」を歩く","路"],
-["「わ」食がすきだ","和"]
-]
-};
+const $ = id => document.getElementById(id);
 
-let currentGroup = [];
-let questionHistory = [];
-let savedDrawings = [];
-let i = 0, t = 0;
-let drawingEnabled = true;
-let isDrawing = false;
+const canvas = $("drawCanvas");
 
-const canvas = document.getElementById('drawCanvas');
-const ctx = canvas.getContext('2d');
-ctx.lineWidth = 5;
-ctx.strokeStyle = '#000';
+const guideCanvas = $("guideCanvas");
 
-function getPoint(e) {
-    const rect = canvas.getBoundingClientRect();
-    let clientX, clientY;
-    if (e.touches && e.touches.length > 0) {
-        clientX = e.touches[0].clientX;
-        clientY = e.touches[0].clientY;
-    } else {
-        clientX = e.clientX;
-        clientY = e.clientY;
+const guideCtx = guideCanvas.getContext("2d");
+
+
+// ========================================
+// BGM
+// ========================================
+
+const titleBGM = $("titleBGM");
+const battleBGM = $("battleBGM");
+const resultSE = $("resultSE");
+
+const battleMusicFiles = [
+    "./battle1.mp3",
+    "./battle2.mp3",
+    "./battle3.mp3"
+];
+
+function playTitleBGM() {
+    stopBattleBGM();
+    resultSE.pause();
+    resultSE.currentTime = 0;
+    titleBGM.pause();
+    titleBGM.currentTime = 0;
+    titleBGM.volume = 0.5;
+
+    titleBGM.play().catch(error => {
+        // ブラウザの自動再生制限により、初回表示時は再生できない場合があります。
+        console.log("タイトルBGM再生待ち:", error);
+    });
+}
+
+function stopTitleBGM() {
+    titleBGM.pause();
+    titleBGM.currentTime = 0;
+}
+
+function playBattleBGM() {
+    stopTitleBGM();
+
+    const selectedMusic = battleMusicFiles[
+        Math.floor(Math.random() * battleMusicFiles.length)
+    ];
+
+    battleBGM.pause();
+    battleBGM.src = selectedMusic;
+    battleBGM.load();
+    battleBGM.volume = 0.4;
+    battleBGM.currentTime = 0;
+
+    battleBGM.play().catch(error => {
+        console.log("バトルBGM再生エラー:", error);
+    });
+}
+
+function stopBattleBGM() {
+    battleBGM.pause();
+    battleBGM.currentTime = 0;
+}
+
+function playResultSE(result) {
+    stopTitleBGM();
+
+    resultSE.pause();
+    resultSE.src = result === "win" ? "./win.mp3" : "./lose.mp3";
+    resultSE.load();
+    resultSE.volume = 0.8;
+    resultSE.currentTime = 0;
+
+    resultSE.play().catch(error => {
+        console.log("結果効果音再生エラー:", error);
+    });
+}
+
+
+// ========================================
+// 効果音：Web Audio API
+// ========================================
+
+let audioContext = null;
+
+function initializeAudio() {
+
+    if (!audioContext) {
+
+        const AudioContextClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        audioContext = new AudioContextClass();
+
     }
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-}
-function startDrawing(e){ if(!drawingEnabled)return; e.preventDefault(); isDrawing=true; const {x,y}=getPoint(e); ctx.beginPath(); ctx.moveTo(x,y);}
-function draw(e){ if(!isDrawing||!drawingEnabled)return; e.preventDefault(); const {x,y}=getPoint(e); ctx.lineTo(x,y); ctx.stroke();}
-function stopDrawing(){ isDrawing=false; ctx.closePath();}
-function clearCanvas(){ ctx.clearRect(0,0,canvas.width,canvas.height);}
-function saveCanvasImage(){
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = canvas.width;
-    tempCanvas.height = canvas.height;
-    const tempCtx = tempCanvas.getContext('2d');
-    tempCtx.fillStyle = '#fff';
-    tempCtx.fillRect(0,0,tempCanvas.width,tempCanvas.height);
-    tempCtx.drawImage(canvas,0,0);
-    return tempCanvas.toDataURL();
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
 }
 
-canvas.addEventListener('mousedown',startDrawing);
-canvas.addEventListener('mousemove',draw);
-canvas.addEventListener('mouseup',stopDrawing);
-canvas.addEventListener('mouseleave',stopDrawing);
-canvas.addEventListener('touchstart',startDrawing);
-canvas.addEventListener('touchmove',draw);
-canvas.addEventListener('touchend',stopDrawing);
 
-function startGroup(key){
-    currentGroup = shuffle([...groups[key]]);
-    i=0; t=0;
-    questionHistory=[]; savedDrawings=[];
-    drawingEnabled=true;
-    clearCanvas();
-    document.getElementById('groupSelect').style.display='none';
-    document.getElementById('resultsScreen').style.display='none';
-    document.getElementById('gameScreen').style.display='block';
-    document.getElementById('nextButton').textContent="次へ（クリックして開始）";
-    document.getElementById('nextButton').onclick = change;
-    document.getElementById('clearButton').disabled = true;
-    document.getElementById('question').textContent="練習開始！";
+function playTone(
+    frequency,
+    duration,
+    type = "sine",
+    volume = 0.15,
+    endFrequency = null
+) {
+
+    if (!audioContext) return;
+
+    if (audioContext.state !== "running") return;
+
+    const oscillator = audioContext.createOscillator();
+
+    const gain = audioContext.createGain();
+
+    const now = audioContext.currentTime;
+
+    oscillator.type = type;
+
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        now
+    );
+
+    if (endFrequency !== null) {
+
+        oscillator.frequency.exponentialRampToValueAtTime(
+            Math.max(1, endFrequency),
+            now + duration
+        );
+
+    }
+
+    gain.gain.setValueAtTime(
+        volume,
+        now
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(audioContext.destination);
+
+    oscillator.start(now);
+
+    oscillator.stop(now + duration);
+
 }
 
-function change(){
-    const Q=document.getElementById('question');
-    const clearBtn=document.getElementById('clearButton');
 
-    if(i>=10 && t===0){
-        Q.textContent="全問終了！結果を確認してね。";
-        document.getElementById('nextButton').textContent="結果を見る";
-        document.getElementById('nextButton').onclick=endGame;
-        clearBtn.disabled=true;
+// ========================================
+// 効果音
+// ========================================
+
+// 描画音
+
+let lastDrawSoundTime = 0;
+
+function soundDraw() {
+
+    const now = performance.now();
+
+    if (now - lastDrawSoundTime < 90) return;
+
+    lastDrawSoundTime = now;
+
+    playTone(
+        850,
+        0.035,
+        "sine",
+        0.025,
+        650
+    );
+
+}
+
+
+// 攻撃音
+
+function soundAttack() {
+
+    playTone(
+        650,
+        0.12,
+        "sawtooth",
+        0.10,
+        160
+    );
+
+}
+
+
+// 撃破音
+
+function soundWin() {
+
+    playTone(
+        523,
+        0.18,
+        "square",
+        0.10,
+        850
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            784,
+            0.18,
+            "square",
+            0.10,
+            1100
+        );
+
+    }, 120);
+
+    setTimeout(() => {
+
+        playTone(
+            1047,
+            0.3,
+            "sine",
+            0.13,
+            1300
+        );
+
+    }, 250);
+
+}
+
+
+// 不正解音
+
+function soundWrong() {
+
+    playTone(
+        240,
+        0.25,
+        "square",
+        0.10,
+        120
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            180,
+            0.25,
+            "square",
+            0.10,
+            90
+        );
+
+    }, 180);
+
+}
+
+
+// 敗北音
+
+function soundLose() {
+
+    playTone(
+        400,
+        0.35,
+        "sawtooth",
+        0.12,
+        180
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            180,
+            0.6,
+            "sawtooth",
+            0.12,
+            55
+        );
+
+    }, 300);
+
+}
+
+
+// 必殺技音
+
+function soundSpecial() {
+
+    playTone(
+        180,
+        0.35,
+        "sawtooth",
+        0.15,
+        900
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            900,
+            0.25,
+            "square",
+            0.12,
+            1300
+        );
+
+    }, 180);
+
+    setTimeout(() => {
+
+        playTone(
+            1300,
+            0.4,
+            "sine",
+            0.15,
+            600
+        );
+
+    }, 380);
+
+}
+
+
+// クリア時：ファンファーレ
+
+function soundGameClear() {
+
+    [523, 659, 784, 1047].forEach((frequency, index) => {
+
+        setTimeout(() => {
+
+            playTone(
+                frequency,
+                0.42,
+                "triangle",
+                0.16,
+                frequency * 1.18
+            );
+
+        }, index * 150);
+
+    });
+
+    setTimeout(() => {
+
+        playTone(
+            1318,
+            0.75,
+            "sine",
+            0.18,
+            1568
+        );
+
+    }, 650);
+
+}
+
+
+// ゲームオーバー時：低く沈む残念な音
+
+function soundGameOver() {
+
+    playTone(
+        330,
+        0.55,
+        "triangle",
+        0.17,
+        220
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            220,
+            0.7,
+            "sawtooth",
+            0.13,
+            110
+        );
+
+    }, 260);
+
+    setTimeout(() => {
+
+        playTone(
+            110,
+            0.9,
+            "sine",
+            0.15,
+            65
+        );
+
+    }, 600);
+
+}
+
+
+// 残り5秒の警告音
+
+function soundDanger() {
+
+    playTone(
+        880,
+        0.13,
+        "square",
+        0.075,
+        660
+    );
+
+}
+
+
+// ========================================
+// 描画音イベント
+// ========================================
+
+canvas.addEventListener(
+    "pointerdown",
+    () => {
+
+        initializeAudio();
+
+        if (battleActive) {
+            soundDraw();
+        }
+
+    }
+);
+
+canvas.addEventListener(
+    "pointermove",
+    event => {
+
+        if (!battleActive) return;
+
+        if (
+            event.buttons === 0 &&
+            event.pointerType === "mouse"
+        ) return;
+
+        soundDraw();
+
+    }
+);
+
+
+// ========================================
+// 漢字認識ライブラリ
+// ========================================
+
+let libraryReady = false;
+
+function updateStageButtons() {
+    document.querySelectorAll(".stageButton").forEach(button => {
+        button.disabled = !libraryReady;
+    });
+}
+
+function initializeLibrary() {
+    if (
+        typeof KanjiCanvas === "undefined" ||
+        typeof KanjiCanvas.init !== "function"
+    ) {
+        $("libraryStatus").textContent =
+            "認識ライブラリを読み込めません。ネット接続を確認してください。";
+        updateStageButtons();
         return;
     }
 
-    if(t===0){
-        if(i>0)savedDrawings.push(saveCanvasImage());
-        clearCanvas(); drawingEnabled=true;
-        const [q,a]=currentGroup[i];
-        Q.textContent=`問${i+1}: ${q}`;
-        questionHistory.push({question:q,answer:a});
-        document.getElementById('nextButton').textContent="解答へ";
-        clearBtn.disabled=false;
-        t=1;
+    try {
+        KanjiCanvas.init("drawCanvas");
+        libraryReady = true;
+        $("libraryStatus").textContent =
+            "漢字認識ライブラリの準備ができました。ステージを選んでください。";
+        updateStageButtons();
+    } catch (error) {
+        console.error(error);
+        $("libraryStatus").textContent = "ライブラリ初期化エラー";
+        updateStageButtons();
+    }
+}
 
-        if(Math.random()<0.5){ showRandomCharacter(); }
+
+// ========================================
+// ステージ一覧の読み込み
+// ========================================
+
+async function loadStageList() {
+    const container = $("stageButtons");
+    container.textContent = "ステージ一覧を読み込んでいます...";
+
+    try {
+        const response = await fetch("./stages.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("stages.json を読み込めませんでした。");
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.stages) || data.stages.length === 0) {
+            throw new Error("stages.json の stages が空か、形式が正しくありません。");
+        }
+
+        stageList = data.stages;
+        container.innerHTML = "";
+
+        stageList.forEach(stage => {
+            if (!stage.id || !stage.file) return;
+
+            const button = document.createElement("button");
+            button.className = "stageButton";
+            button.textContent = stage.name || stage.id;
+            button.disabled = !libraryReady;
+            button.addEventListener("click", () => startGame(stage, button));
+            container.appendChild(button);
+        });
+
+        if (container.children.length === 0) {
+            throw new Error("有効なステージが登録されていません。");
+        }
+        updateStageButtons();
+    } catch (error) {
+        console.error(error);
+        container.textContent =
+            "ステージ一覧を読み込めません。stages.json がHTMLと同じフォルダにあるか確認してください。";
+        $("libraryStatus").textContent =
+            "Live ServerまたはGitHub Pagesから開いてください。";
+    }
+}
+
+
+// ========================================
+// 問題順をランダムに並べ替える（Fisher-Yates）
+// ========================================
+
+function shuffleQuestions(source) {
+    const shuffled = [...source];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+
+// ========================================
+// 選択したステージの問題JSONを読み込む
+// ========================================
+
+async function loadStage(stage) {
+    const response = await fetch("./" + encodeURIComponent(stage.file), {
+        cache: "no-store"
+    });
+    if (!response.ok) throw new Error(stage.file + " を読み込めませんでした。");
+
+    const data = await response.json();
+    if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error(stage.file + " の questions が空か、形式が正しくありません。");
+    }
+
+    data.questions.forEach((q, index) => {
+        if (
+            typeof q.reading !== "string" ||
+            typeof q.answer !== "string" ||
+            typeof q.sentence !== "string"
+        ) {
+            throw new Error(
+                `${stage.file} の${index + 1}問目に reading / answer / sentence が必要です。`
+            );
+        }
+    });
+
+    // ステージを選ぶたびに問題の順番をシャッフルする
+    questions = shuffleQuestions(data.questions);
+    currentStageId = stage.id;
+    currentStageName = data.stageName || stage.name || stage.id;
+}
+
+
+// ========================================
+// 画面切り替え
+// ========================================
+
+function showScreen(screenId) {
+
+    $("startScreen").style.display = "none";
+
+    $("battleScreen").style.display = "none";
+
+    $("resultScreen").style.display = "none";
+    $("shopScreen").style.display = "none";
+
+    $(screenId).style.display = "block";
+    document.body.classList.toggle("battle-mode", screenId === "battleScreen");
+
+    if (screenId === "startScreen") {
+        playTitleBGM();
+    } else {
+        stopTitleBGM();
+    }
+
+}
+
+
+// ========================================
+// Canvasクリア
+// ========================================
+
+function clearCanvas() {
+
+    if (!libraryReady) return;
+
+    KanjiCanvas.erase("drawCanvas");
+
+}
+
+
+// ========================================
+// お手本Canvasのクリア
+// ========================================
+
+function clearGuide() {
+
+    guideCtx.clearRect(
+        0,
+        0,
+        guideCanvas.width,
+        guideCanvas.height
+    );
+
+}
+
+
+// ========================================
+// 必殺技：お手本を表示
+// ========================================
+
+function drawGuide(character) {
+
+    clearGuide();
+
+    const ctx = guideCtx;
+
+    const size = 256;
+
+    ctx.save();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.font = "bold 190px 'Yu Gothic', sans-serif";
+
+    // 薄い輪郭線
+
+    ctx.strokeStyle = "rgba(40, 100, 180, 0.28)";
+    ctx.lineWidth = 3;
+
+    ctx.strokeText(
+        character,
+        size / 2,
+        size / 2 + 5,
+        220
+    );
+
+    // ごく薄い内部色
+
+    ctx.fillStyle = "rgba(40, 100, 180, 0.06)";
+
+    ctx.fillText(
+        character,
+        size / 2,
+        size / 2 + 5,
+        220
+    );
+
+    ctx.restore();
+
+}
+
+
+// ========================================
+// 必殺技ボタン表示更新
+// ========================================
+
+function updateSpecialButton() {
+
+    $("specialCount").textContent =
+        `残り${specialRemaining}回`;
+
+    $("specialButton").disabled =
+        specialRemaining <= 0 ||
+        !battleActive ||
+        processing ||
+        specialPlaying;
+
+}
+
+
+// ========================================
+// 必殺技発動
+// ========================================
+
+function useSpecial() {
+
+    if (!battleActive || processing || specialPlaying || specialRemaining <= 0) return;
+
+    // 回数を消費
+
+    specialRemaining--;
+
+    updateSpecialButton();
+
+    specialPlaying = true;
+
+    soundSpecial();
+
+    const effect = $("specialEffect");
+    const arena = $("arena");
+
+    effect.classList.remove("active");
+    arena.classList.remove("impact");
+
+    void effect.offsetWidth;
+
+    effect.classList.add("active");
+
+    $("feedback").textContent =
+        "✨ にゃんこ必殺パンチ！！";
+
+    $("feedback").className = "good";
+
+    $("canvasHint").textContent =
+        "必殺技発動中！";
+
+
+    // パンチが当たる瞬間に衝撃音と画面揺れ
+
+    setTimeout(() => {
+
+        if (!battleActive) return;
+
+        playTone(
+            95,
+            0.28,
+            "sawtooth",
+            0.22,
+            38
+        );
+
+        playTone(
+            720,
+            0.16,
+            "square",
+            0.12,
+            120
+        );
+
+        arena.classList.remove("impact");
+
+        void arena.offsetWidth;
+
+        arena.classList.add("impact");
+
+    }, 820);
+
+
+    if (specialTimeout !== null) {
+        clearTimeout(specialTimeout);
+    }
+
+
+    // 演出後にお手本を表示
+
+    specialTimeout = setTimeout(() => {
+
+        effect.classList.remove("active");
+
+        arena.classList.remove("impact");
+
+        if (!battleActive) {
+
+            specialPlaying = false;
+
+            return;
+
+        }
+
+        const answer =
+            questions[questionIndex].answer;
+
+        drawGuide(answer);
+
+        specialPlaying = false;
+
+        updateSpecialButton();
+
+        $("canvasHint").textContent =
+            "薄い漢字をなぞって書こう！";
+
+        $("feedback").textContent =
+            "答えが見えた！なぞって攻撃しよう！";
+
+        $("feedback").className = "good";
+
+        specialTimeout = null;
+
+    }, 1550);
+
+}
+
+
+// ========================================
+// ゲーム開始
+// ========================================
+
+async function startGame(stage, clickedButton) {
+    if (!libraryReady || !stage) return;
+
+    if (clickedButton) {
+        clickedButton.disabled = true;
+        clickedButton.textContent = "読み込み中...";
+    }
+
+    try {
+        await loadStage(stage);
+    } catch (error) {
+        console.error(error);
+        $("libraryStatus").textContent =
+            "ステージを読み込めませんでした。JSONファイル名と内容を確認してください。";
+        if (clickedButton) {
+            clickedButton.disabled = false;
+            clickedButton.textContent = stage.name || stage.id;
+        }
+        return;
+    }
+
+    if (clickedButton) {
+        clickedButton.disabled = false;
+        clickedButton.textContent = stage.name || stage.id;
+    }
+
+    initializeAudio();
+    stopTitleBGM();
+    resultSE.pause();
+    resultSE.currentTime = 0;
+    questionIndex = 0;
+    score = 0;
+    clearCoinAwarded = false;
+    specialRemaining = MAX_SPECIAL;
+    results = [];
+
+    $("resultFx").className = "";
+    $("resultFx").innerHTML = '<div id="resultFxTitle">CLEAR!!</div>';
+
+    battleActive = false;
+    processing = false;
+    specialPlaying = false;
+
+    $("score").textContent = "0";
+    updateSpecialButton();
+    showScreen("battleScreen");
+    playBattleBGM();
+    prepareQuestion();
+}
+
+
+// ========================================
+// 敵の初期位置
+// ========================================
+
+function setEnemyStartPosition() {
+
+    const arena = $("arena");
+
+    const enemy = $("enemy");
+
+    const arenaWidth = arena.clientWidth;
+
+    const enemyWidth = enemy.offsetWidth;
+
+    const startX =
+        arenaWidth - enemyWidth - 8;
+
+    enemy.style.left = startX + "px";
+
+    enemy.style.opacity = "1";
+
+}
+
+
+// ========================================
+// 問題準備
+// ========================================
+
+function prepareQuestion() {
+
+    stopTimer();
+
+    battleActive = false;
+
+    processing = false;
+
+    specialPlaying = false;
+
+    dangerSounded = false;
+
+    if (specialTimeout !== null) {
+
+        clearTimeout(specialTimeout);
+
+        specialTimeout = null;
+
+    }
+
+    $("arena").classList.remove("danger", "impact");
+
+    $("timer").classList.remove("danger");
+
+    const q = questions[questionIndex];
+
+    $("stage").textContent =
+        `${currentStageId}　${questionIndex + 1} / ${questions.length}`;
+
+    $("reading").textContent = q.reading;
+    $("sentence").textContent = q.sentence || "";
+    $("enemy").textContent = q.enemy || "👾";
+    $("enemyName").textContent = q.name || "モンスター";
+
+    $("enemy").classList.remove("hit");
+
+    $("timer").textContent = "20.0秒";
+
+    $("feedback").textContent =
+        "漢字を書いて攻撃ボタン！";
+
+    $("feedback").className = "";
+
+    $("attackButton").disabled = false;
+
+    $("canvasHint").textContent =
+        "指またはマウスで漢字を書いてね";
+
+    // お手本を消す
+
+    clearGuide();
+
+    // 手書きCanvasを消す
+
+    clearCanvas();
+
+    // 必殺技ボタン更新
+
+    updateSpecialButton();
+
+    $("specialEffect").classList.remove("active");
+
+    requestAnimationFrame(() => {
+
+        setEnemyStartPosition();
+
+        startTimer();
+
+    });
+
+}
+
+
+// ========================================
+// 敵の移動
+// ========================================
+
+function updateEnemyPosition(progress) {
+
+    const arena = $("arena");
+
+    const cat = $("cat");
+
+    const enemy = $("enemy");
+
+    const arenaWidth = arena.clientWidth;
+
+    const enemyWidth = enemy.offsetWidth;
+
+    const startX =
+        arenaWidth - enemyWidth - 8;
+
+    const catLeft = cat.offsetLeft;
+
+    const catWidth = cat.offsetWidth;
+
+    const targetX =
+        catLeft + catWidth - enemyWidth * 0.35;
+
+    const currentX =
+        startX + (targetX - startX) * progress;
+
+    enemy.style.left =
+        currentX + "px";
+
+}
+
+
+// ========================================
+// タイマー開始
+// ========================================
+
+function startTimer() {
+
+    stopTimer();
+
+    battleActive = true;
+
+    startTime = performance.now();
+
+    updateSpecialButton();
+
+    animationFrameId =
+        requestAnimationFrame(updateTimer);
+
+}
+
+
+// ========================================
+// タイマー更新
+// ========================================
+
+function updateTimer(now) {
+
+    if (!battleActive) return;
+
+    const elapsed = now - startTime;
+
+    const remaining = Math.max(
+        0,
+        (BATTLE_TIME - elapsed) / 1000
+    );
+
+    $("timer").textContent =
+        remaining.toFixed(1) + "秒";
+
+
+    // 残り5秒になったら警告演出
+
+    if (remaining <= 5 && remaining > 0) {
+
+        $("arena").classList.add("danger");
+
+        $("timer").classList.add("danger");
+
+        if (!dangerSounded) {
+
+            dangerSounded = true;
+
+            soundDanger();
+
+        }
 
     } else {
-        drawingEnabled=false;
-        Q.textContent=`問${i+1}: ${currentGroup[i][1]}`;
-        document.getElementById('nextButton').textContent=(i<9)?"次の問題へ":"結果を見る";
-        clearBtn.disabled=true;
-        t=0; i++;
+
+        $("arena").classList.remove("danger");
+
+        $("timer").classList.remove("danger");
+
     }
+
+
+    const progress = Math.min(
+        elapsed / BATTLE_TIME,
+        1
+    );
+
+    updateEnemyPosition(progress);
+
+    if (elapsed >= BATTLE_TIME) {
+
+        loseBattle();
+
+        return;
+
+    }
+
+    animationFrameId =
+        requestAnimationFrame(updateTimer);
+
 }
 
-function endGame(){
-    savedDrawings.push(saveCanvasImage());
-    document.getElementById('gameScreen').style.display='none';
-    document.getElementById('resultsScreen').style.display='block';
-    const results=document.getElementById('results');
-    results.innerHTML='';
-    questionHistory.forEach((h,idx)=>{
-        const div=document.createElement('div');
-        div.className='result-item';
-        div.innerHTML=`<p><strong>問${idx+1}:</strong> ${h.question} → <strong>${h.answer}</strong></p>`;
-        const img=document.createElement('img');
-        img.src=savedDrawings[idx];
-        div.appendChild(img);
-        results.appendChild(div);
+
+// ========================================
+// タイマー停止
+// ========================================
+
+function stopTimer() {
+
+    if (animationFrameId !== null) {
+
+        cancelAnimationFrame(animationFrameId);
+
+        animationFrameId = null;
+
+    }
+
+}
+
+
+// ========================================
+// 攻撃処理
+// ========================================
+
+function attack() {
+
+    if (!battleActive) return;
+
+    if (processing) return;
+
+    if (specialPlaying) return;
+
+    if (!libraryReady) return;
+
+    processing = true;
+
+    $("attackButton").disabled = true;
+
+    $("specialButton").disabled = true;
+
+    soundAttack();
+
+    $("feedback").textContent =
+        "認識中...";
+
+    $("feedback").className = "";
+
+    try {
+
+        // 手書きCanvasのみ認識する
+        // guideCanvasのお手本は認識対象外
+
+        const candidates =
+            KanjiCanvas.recognize("drawCanvas");
+
+        console.log("認識結果:", candidates);
+
+        if (typeof candidates !== "string") {
+
+            throw new Error(
+                "認識結果が文字列ではありません"
+            );
+
+        }
+
+        const expected =
+            questions[questionIndex].answer;
+
+        if (candidates.includes(expected)) {
+
+            winBattle(candidates);
+
+        } else {
+
+            processing = false;
+
+            $("attackButton").disabled = false;
+
+            updateSpecialButton();
+
+            soundWrong();
+
+            $("feedback").textContent =
+                candidates.length > 0
+                    ? "ざんねん！もう一度書いてみよう！"
+                    : "文字を認識できませんでした。";
+
+            $("feedback").className = "bad";
+
+            console.log(
+                "正解:",
+                expected,
+                "候補:",
+                candidates
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        processing = false;
+
+        $("attackButton").disabled = false;
+
+        updateSpecialButton();
+
+        soundWrong();
+
+        $("feedback").textContent =
+            "認識エラー。もう一度試してください。";
+
+        $("feedback").className = "bad";
+
+    }
+
+}
+
+
+// ========================================
+// 攻撃成功
+// ========================================
+
+function winBattle(candidates) {
+
+    if (!battleActive) return;
+
+    battleActive = false;
+
+    stopTimer();
+
+    score++;
+
+    $("score").textContent = score;
+
+    results.push({
+        answer: questions[questionIndex].answer,
+        reading: questions[questionIndex].reading,
+        success: true
     });
+
+    // 1問撃破ごとの勝利音は鳴らさない。
+    // ステージ全問クリア時に showResults() で win.mp3 を再生する。
+
+    $("feedback").textContent =
+        "PERFECT HIT!! 敵をたおした！";
+
+    $("feedback").className = "good";
+
+    $("enemy").classList.add("hit");
+
+    $("attackButton").disabled = true;
+
+    $("specialButton").disabled = true;
+
+    setTimeout(() => {
+
+        questionIndex++;
+
+        if (questionIndex >= questions.length) {
+
+            showResults();
+
+        } else {
+
+            prepareQuestion();
+
+        }
+
+    }, 1000);
+
 }
-document.getElementById('restartButton').onclick=()=>{
-    i=0;t=0;questionHistory=[];savedDrawings=[];
-    document.getElementById('resultsScreen').style.display='none';
-    document.getElementById('groupSelect').style.display='block';
-    clearCanvas();
+
+
+// ========================================
+// 敗北
+// ========================================
+
+function loseBattle() {
+
+    if (!battleActive) return;
+
+    battleActive = false;
+
+    stopTimer();
+
+    processing = false;
+
+    specialPlaying = false;
+
+    $("arena").classList.remove("danger", "impact");
+
+    $("timer").classList.remove("danger");
+
+    $("specialEffect").classList.remove("active");
+
+    if (specialTimeout !== null) {
+
+        clearTimeout(specialTimeout);
+
+        specialTimeout = null;
+
+    }
+
+    $("attackButton").disabled = true;
+
+    $("specialButton").disabled = true;
+
+    stopBattleBGM();
+
+    const q = questions[questionIndex];
+
+    results.push({
+        answer: q.answer,
+        reading: q.reading,
+        success: false
+    });
+
+    playResultSE("lose");
+
+    $("feedback").textContent =
+        "敵に追いつかれてしまった！";
+
+    $("feedback").className = "bad";
+
+    $("enemy").style.left =
+        (
+            $("cat").offsetLeft +
+            $("cat").offsetWidth -
+            $("enemy").offsetWidth * 0.35
+        ) + "px";
+
+    setTimeout(() => {
+
+        showResults();
+
+    }, 1200);
+
+}
+
+
+// ========================================
+// クリア／ゲームオーバー演出
+// ========================================
+
+function showResultEffect(cleared) {
+
+    const fx = $("resultFx");
+
+    fx.className = cleared
+        ? "active clearFx"
+        : "active overFx";
+
+    fx.innerHTML =
+        '<div id="resultFxTitle"></div>';
+
+    const title = $("resultFxTitle");
+
+    title.textContent = cleared
+        ? "🎉 CLEAR!! 🎉"
+        : "GAME OVER...";
+
+
+    if (cleared) {
+
+        // 色と向きの異なる紙吹雪を画面いっぱいに降らせる
+
+        for (let i = 0; i < 90; i++) {
+
+            const piece = document.createElement("span");
+
+            piece.className = "confetti";
+
+            piece.style.left =
+                Math.random() * 100 + "%";
+
+            piece.style.setProperty(
+                "--hue",
+                Math.floor(Math.random() * 360)
+            );
+
+            piece.style.setProperty(
+                "--fall",
+                (1.4 + Math.random() * 1.5) + "s"
+            );
+
+            piece.style.setProperty(
+                "--drift",
+                (Math.random() * 240 - 120) + "px"
+            );
+
+            piece.style.animationDelay =
+                (Math.random() * 0.45) + "s";
+
+            fx.appendChild(piece);
+
+        }
+
+    }
+
+
+    setTimeout(() => {
+
+        fx.className = "";
+
+        fx.innerHTML =
+            '<div id="resultFxTitle">CLEAR!!</div>';
+
+    }, 2800);
+
+}
+
+
+// ========================================
+// 結果表示
+// ========================================
+
+function showResults() {
+
+    stopTimer();
+
+    battleActive = false;
+
+    processing = false;
+
+    specialPlaying = false;
+
+    $("attackButton").disabled = true;
+
+    $("specialButton").disabled = true;
+
+    stopBattleBGM();
+
+    $("arena").classList.remove("danger", "impact");
+
+    $("timer").classList.remove("danger");
+
+    $("specialEffect").classList.remove("active");
+
+    showScreen("resultScreen");
+
+    const cleared =
+        score === questions.length;
+
+    // 全問撃破してステージクリアした場合だけ勝利音を再生
+    if (cleared) {
+        playResultSE("win");
+    }
+
+    $("finalScore").textContent =
+        `${score} / ${questions.length} 問撃破`;
+
+    if (cleared) {
+        awardClearCoin();
+    }
+
+    $("resultTitle").textContent =
+        cleared
+            ? `🎉 ${currentStageName} クリア！`
+            : `${currentStageName}：バトル終了`;
+
+    showResultEffect(cleared);
+
+    const list = $("resultList");
+
+    list.innerHTML = "";
+
+    results.forEach((r, index) => {
+
+        const div = document.createElement("div");
+
+        div.className = "resultItem";
+
+        div.textContent =
+            `第${index + 1}問：${r.reading} → ${r.answer} ` +
+            (r.success ? "⭕ 撃破成功" : "❌ 失敗");
+
+        list.appendChild(div);
+
+    });
+
+}
+
+
+
+// ========================================
+// ごほうび・スキンシステム（localStorage）
+// ========================================
+const PLAYER_STORAGE_KEY = "kanjiNyankoPlayerData_v1";
+const SHOP_ITEMS = [
+ {id:"weapon_blue",type:"weapon",name:"ブルーライフル",price:3,preview:"🔫",weaponColor:"#42a5f5"},
+ {id:"weapon_red",type:"weapon",name:"ファイアライフル",price:5,preview:"🔥",weaponColor:"#ef5350"},
+ {id:"weapon_gold",type:"weapon",name:"ゴールドライフル",price:10,preview:"🌟",weaponColor:"#d6a800"},
+ {id:"char_ninja",type:"character",name:"忍者",price:5,preview:"🥷",shirt:"#30343b",pants:"#171a20"},
+ {id:"char_red",type:"character",name:"レッド兵士",price:8,preview:"🟥",shirt:"#d84343",pants:"#522b35"},
+ {id:"char_gold",type:"character",name:"ゴールド兵士",price:15,preview:"👑",shirt:"#d6a800",pants:"#72551b"}
+];
+const DEFAULT_PLAYER_DATA = {
+ coins:0, ownedSkins:[], equipped:{weapon:"default",character:"default"}
 };
+let playerData = loadPlayerData();
+let clearCoinAwarded = false;
 
-document.getElementById('clearButton').onclick=()=>{ if(!drawingEnabled)return; clearCanvas(); };
+function loadPlayerData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY));
+  if(!saved || typeof saved!=="object") return structuredClone(DEFAULT_PLAYER_DATA);
+  return {
+   coins:Number.isFinite(saved.coins)?Math.max(0,Math.floor(saved.coins)):0,
+   ownedSkins:Array.isArray(saved.ownedSkins)?saved.ownedSkins:[],
+   equipped:{weapon:saved.equipped?.weapon||"default",character:saved.equipped?.character||"default"}
+  };
+ }catch(e){return JSON.parse(JSON.stringify(DEFAULT_PLAYER_DATA));}
+}
+function savePlayerData(){
+ localStorage.setItem(PLAYER_STORAGE_KEY,JSON.stringify(playerData));
+ updateWallet();
+}
+function updateWallet(){
+ if($("coinCount")) $("coinCount").textContent=playerData.coins;
+ if($("shopCoinCount")) $("shopCoinCount").textContent=playerData.coins;
+}
+function applyPlayerSkins(){
+ const player=$("cat");
+ if(!player) return;
+ const char=SHOP_ITEMS.find(x=>x.id===playerData.equipped.character);
+ const weapon=SHOP_ITEMS.find(x=>x.id===playerData.equipped.weapon);
+ player.style.setProperty("--shirt",char?.shirt||"#2675d8");
+ player.style.setProperty("--pants",char?.pants||"#26364e");
+ const rifle=player.querySelector(".playerRifle");
+ if(rifle){
+  rifle.textContent="🔫";
+  rifle.style.filter=weapon?.weaponColor?`drop-shadow(0 0 5px ${weapon.weaponColor})`:"";
+ }
+}
+function renderShop(){
+ updateWallet();
+ const root=$("shopItems");
+ root.innerHTML="";
+ SHOP_ITEMS.forEach(item=>{
+  const owned=playerData.ownedSkins.includes(item.id);
+  const equipped=playerData.equipped[item.type]===item.id;
+  const card=document.createElement("div");
+  card.className="shopItem";
+  const preview=document.createElement("div");preview.className="preview";preview.textContent=item.preview;
+  const name=document.createElement("strong");name.textContent=item.name;
+  const price=document.createElement("div");price.textContent=`🪙 ${item.price} コイン`;
+  const btn=document.createElement("button");
+  if(equipped){btn.textContent="装備中";btn.disabled=true;}
+  else if(owned){btn.textContent="装備する";btn.addEventListener("click",()=>{playerData.equipped[item.type]=item.id;savePlayerData();applyPlayerSkins();renderShop();});}
+  else {btn.textContent="購入する";btn.disabled=playerData.coins<item.price;btn.addEventListener("click",()=>{
+    if(playerData.coins<item.price)return;
+    playerData.coins-=item.price;playerData.ownedSkins.push(item.id);
+    playerData.equipped[item.type]=item.id;
+    savePlayerData();applyPlayerSkins();renderShop();
+  });}
+  card.append(preview,name,price,btn);root.appendChild(card);
+ });
+}
+function awardClearCoin(){
+ if(clearCoinAwarded) return;
+ clearCoinAwarded=true;
+ playerData.coins+=1;
+ savePlayerData();
+ const reward=document.createElement("p");
+ reward.className="coinReward";
+ reward.textContent="🪙 +1コイン獲得！";
+ $("resultList").before(reward);
+}
 
-function shuffle(array){ for(let i=array.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [array[i],array[j]]=[array[j],array[i]]; } return array; }
-const btnArea=document.getElementById('groupButtons');
-Object.keys(groups).forEach(k=>{
-    const btn=document.createElement('button');
-    btn.textContent=k;
-    btn.className='group-button group-'+k.charAt(0);
-    btn.onclick=()=>startGroup(k);
-    btnArea.appendChild(btn);
+// ========================================
+// ボタンイベント
+// ========================================
+
+$("shopButton").addEventListener("click", () => {
+    renderShop();
+    showScreen("shopScreen");
+});
+$("shopBackButton").addEventListener("click", () => showScreen("startScreen"));
+
+$("attackButton").addEventListener(
+    "click",
+    attack
+);
+
+$("clearButton").addEventListener(
+    "click",
+    clearCanvas
+);
+
+$("specialButton").addEventListener(
+    "click",
+    useSpecial
+);
+
+$("restartButton").addEventListener(
+    "click",
+    () => {
+        stopBattleBGM();
+        showScreen("startScreen");
+    }
+);
+
+
+// ========================================
+// 初期化
+// ========================================
+
+window.addEventListener("load", async () => {
+    initializeLibrary();
+    await loadStageList();
+    updateStageButtons();
+    updateWallet();
+    applyPlayerSkins();
+    playTitleBGM();
 });
 
-function showRandomCharacter(){
-    const chars=["neko1.png","neko2.png","neko3.png","neko4.png"];
-    const img = document.createElement('img');
-    img.src="img/"+chars[Math.floor(Math.random()*chars.length)];
-    img.className="character";
-    const layer = document.getElementById('animationLayer');
-    layer.appendChild(img);
-
-    let x = Math.random() * (window.innerWidth - 60);
-    let y = Math.random() * (window.innerHeight - 60);
-    let dx = (Math.random()-0.5)*4;
-    let dy = (Math.random()-0.5)*4;
-    let rotation = 0;
-    let dRotation = (Math.random()-0.5)*0.2;
-
-    function animate(){
-        x += dx;
-        y += dy;
-        rotation += dRotation;
-        img.style.transform = `translate(${x}px, ${y}px) rotate(${rotation}rad)`;
-        if(x<-100 || x>window.innerWidth+100 || y<-100 || y>window.innerHeight+100){
-            img.remove();
-            return;
-        }
-        requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-}
 </script>
+
 </body>
 </html>
-
