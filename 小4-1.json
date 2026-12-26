@@ -1,0 +1,76 @@
+
+{
+  "stageName": "小学4年生・ステージ1",
+  "questions": [
+    {
+      "reading": "ちる",
+      "answer": "散",
+      "sentence": "花びらが風で（ち）る",
+      "enemy": "👾",
+      "name": "スライム"
+    },
+    {
+      "reading": "つづく",
+      "answer": "続",
+      "sentence": "雨の日が三日も（つづ）く",
+      "enemy": "👻",
+      "name": "ゴースト"
+    },
+    {
+      "reading": "まつ",
+      "answer": "松",
+      "sentence": "大きな（まつ）の木がある",
+      "enemy": "👹",
+      "name": "モンスター"
+    },
+    {
+      "reading": "がわ",
+      "answer": "側",
+      "sentence": "道の右（がわ）を歩く",
+      "enemy": "🐲",
+      "name": "ドラゴン"
+    },
+    {
+      "reading": "す",
+      "answer": "巣",
+      "sentence": "木の上に鳥の（す）がある",
+      "enemy": "🕷️",
+      "name": "スパイダー"
+    },
+    {
+      "reading": "れん",
+      "answer": "連",
+      "sentence": "友だちと（れん）休に出かける",
+      "enemy": "🔥",
+      "name": "ファイアモンスター"
+    },
+    {
+      "reading": "ろく",
+      "answer": "録",
+      "sentence": "テレビの番組を（ろく）がする",
+      "enemy": "🤖",
+      "name": "ロボット"
+    },
+    {
+      "reading": "りょう",
+      "answer": "料",
+      "sentence": "今日の（りょう）理はカレーだ",
+      "enemy": "💧",
+      "name": "ウォーターモンスター"
+    },
+    {
+      "reading": "りく",
+      "answer": "陸",
+      "sentence": "魚は（りく）では長く生きられない",
+      "enemy": "🦖",
+      "name": "ダイナソー"
+    },
+    {
+      "reading": "きょく",
+      "answer": "極",
+      "sentence": "南（きょく）には大きな氷がある",
+      "enemy": "❄️",
+      "name": "アイスモンスター"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+
+{
+  "stageName": "小学4年生・ステージ2",
+  "questions": [
+    {
+      "reading": "なか",
+      "answer": "仲",
+      "sentence": "友だちと（なか）よく遊ぶ",
+      "enemy": "👾",
+      "name": "スライム"
+    },
+    {
+      "reading": "し",
+      "answer": "司",
+      "sentence": "（し）会の人が話を進める",
+      "enemy": "👻",
+      "name": "ゴースト"
+    },
+    {
+      "reading": "ねがう",
+      "answer": "願",
+      "sentence": "家族の元気を（ねが）う",
+      "enemy": "👹",
+      "name": "モンスター"
+    },
+    {
+      "reading": "とも",
+      "answer": "共",
+      "sentence": "友だちと（とも）に学ぶ",
+      "enemy": "🐲",
+      "name": "ドラゴン"
+    },
+    {
+      "reading": "ためす",
+      "answer": "試",
+      "sentence": "新しい道具を（ため）す",
+      "enemy": "🧪",
+      "name": "マッドサイエンティスト"
+    },
+    {
+      "reading": "きょう",
+      "answer": "協",
+      "sentence": "みんなで（きょう）力してそうじをする",
+      "enemy": "🤖",
+      "name": "ロボット"
+    },
+    {
+      "reading": "えらぶ",
+      "answer": "選",
+      "sentence": "好きな本を一さつ（えら）ぶ",
+      "enemy": "🦊",
+      "name": "フォックス"
+    },
+    {
+      "reading": "あかり",
+      "answer": "灯",
+      "sentence": "暗い道を小さな（あかり）が照らす",
+      "enemy": "🔥",
+      "name": "ファイアモンスター"
+    },
+    {
+      "reading": "みん",
+      "answer": "民",
+      "sentence": "国（みん）を守る",
+      "enemy": "💀",
+      "name": "スケルトン"
+    },
+    {
+      "reading": "ふく",
+      "answer": "副",
+      "sentence": "（ふく）社長に会った",
+      "enemy": "👺",
+      "name": "デーモン"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+
+{
+  "stageName": "小学4年生・ステージ4",
+  "questions": [
+    {
+      "reading": "まち",
+      "answer": "街",
+      "sentence": "にぎやかな（まち）を歩く",
+      "enemy": "👾",
+      "name": "スライム"
+    },
+    {
+      "reading": "と",
+      "answer": "徒",
+      "sentence": "学校まで（と）歩で行く",
+      "enemy": "👻",
+      "name": "ゴースト"
+    },
+    {
+      "reading": "とく",
+      "answer": "特",
+      "sentence": "今日は（とく）別な日だ",
+      "enemy": "👹",
+      "name": "モンスター"
+    },
+    {
+      "reading": "り",
+      "answer": "利",
+      "sentence": "この道具には多くの（り）点がある",
+      "enemy": "🐲",
+      "name": "ドラゴン"
+    },
+    {
+      "reading": "ろう",
+      "answer": "労",
+      "sentence": "毎日働く人の（ろう）をねぎらう",
+      "enemy": "🤖",
+      "name": "ロボット"
+    },
+    {
+      "reading": "うつわ",
+      "answer": "器",
+      "sentence": "大きな（うつわ）に水を入れる",
+      "enemy": "🏺",
+      "name": "ポットモンスター"
+    },
+    {
+      "reading": "ちる",
+      "answer": "散",
+      "sentence": "花びらが風で（ち）る",
+      "enemy": "🔥",
+      "name": "ファイアモンスター"
+    },
+    {
+      "reading": "つづく",
+      "answer": "続",
+      "sentence": "雨の日が三日も（つづ）く",
+      "enemy": "💧",
+      "name": "ウォーターモンスター"
+    },
+    {
+      "reading": "まつ",
+      "answer": "松",
+      "sentence": "大きな（まつ）の木がある",
+      "enemy": "🌳",
+      "name": "ウッドモンスター"
+    },
+    {
+      "reading": "がわ",
+      "answer": "側",
+      "sentence": "道の右（がわ）を歩く",
+      "enemy": "🦖",
+      "name": "ダイナソー"
+    }
+  ]
+}

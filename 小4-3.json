@@ -1,0 +1,76 @@
+
+{
+  "stageName": "小学4年生・ステージ3",
+  "questions": [
+    {
+      "reading": "おっと",
+      "answer": "夫",
+      "sentence": "その人の（おっと）は先生です",
+      "enemy": "👾",
+      "name": "スライム"
+    },
+    {
+      "reading": "ふだ",
+      "answer": "札",
+      "sentence": "名前を書いた（ふだ）をつける",
+      "enemy": "👻",
+      "name": "ゴースト"
+    },
+    {
+      "reading": "ざい",
+      "answer": "材",
+      "sentence": "木の（ざい）料を集める",
+      "enemy": "🪵",
+      "name": "ウッドモンスター"
+    },
+    {
+      "reading": "む",
+      "answer": "無",
+      "sentence": "（む）理をしてはいけない",
+      "enemy": "👹",
+      "name": "モンスター"
+    },
+    {
+      "reading": "かん",
+      "answer": "管",
+      "sentence": "水が細い（かん）を通る",
+      "enemy": "🐍",
+      "name": "スネーク"
+    },
+    {
+      "reading": "こう",
+      "answer": "功",
+      "sentence": "めでたく成（こう）した",
+      "enemy": "🤖",
+      "name": "ロボット"
+    },
+    {
+      "reading": "りょう",
+      "answer": "漁",
+      "sentence": "（りょう）師が魚をとる",
+      "enemy": "🦈",
+      "name": "シャーク"
+    },
+    {
+      "reading": "おく",
+      "answer": "億",
+      "sentence": "一（おく）より大きな数もある",
+      "enemy": "💰",
+      "name": "ゴールドモンスター"
+    },
+    {
+      "reading": "れい",
+      "answer": "例",
+      "sentence": "先生がよい（れい）を見せてくれた",
+      "enemy": "🧙",
+      "name": "ウィザード"
+    },
+    {
+      "reading": "さく",
+      "answer": "昨",
+      "sentence": "（さく）年は家族で海へ行った",
+      "enemy": "🦇",
+      "name": "バット"
+    }
+  ]
+}
